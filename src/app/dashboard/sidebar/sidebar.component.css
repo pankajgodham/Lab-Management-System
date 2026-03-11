@@ -1,0 +1,22 @@
+.sidebar {
+  width: 260px;
+  color:#8b6e6e;
+  font-weight: bold;
+  
+}
+
+.nav-link {
+  color: #4e4d4d;
+  font-weight: 600;
+  border-radius: 8px;
+  font-style: bold;
+}
+
+.nav-link.active {
+  background: #6c63ff;
+  color: #fff;
+}
+
+.nav-link:hover {
+  background: #f2f3ff;
+}

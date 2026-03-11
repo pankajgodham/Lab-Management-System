@@ -1,0 +1,249 @@
+<div class="container mt-4">
+
+  <!-- ================== LIST VIEW ================== -->
+  <div class="card shadow-sm border-0" *ngIf="!showAddForm && !showParamsForm">
+
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <h5 class="mb-0 fw-bold">Lab Tests</h5>
+      <button class="btn btn-primary" (click)="openAdd()">+ Add Lab Test</button>
+    </div>
+
+    <div class="card-body p-0">
+      <table class="table table-bordered mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Test Name</th>
+            <th>Price (₹)</th>
+            <!-- <th>Parameters</th> -->
+            <th width="260" class="text-center">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let t of labTests">
+
+            <!-- Test Name -->
+            <td>
+              <input *ngIf="t.isEdit"
+                     class="form-control form-control-sm"
+                     [(ngModel)]="t.editTestName">
+              <span *ngIf="!t.isEdit">{{ t.testName }}</span>
+            </td>
+
+            <!-- Price -->
+            <td>
+              <input *ngIf="t.isEdit"
+                     type="number"
+                     class="form-control form-control-sm"
+                     [(ngModel)]="t.editPrice">
+              <span *ngIf="!t.isEdit">₹ {{ t.price }}</span>
+            </td>
+
+            <!-- Parameters Preview -->
+            <!-- <td>
+              <span *ngIf="t.parameters && t.parameters.length > 0">
+                <span class="badge bg-info text-dark me-1"
+                      *ngFor="let p of t.parameters">
+                  {{ p.parameterName }}
+                </span>
+              </span>
+              <span *ngIf="!t.parameters || t.parameters.length === 0"
+                    class="text-muted small">No parameters</span>
+            </td> -->
+
+            <!-- Actions -->
+            <td class="text-center">
+              <button *ngIf="!t.isEdit"
+                      class="btn btn-sm btn-warning me-1"
+                      (click)="editTest(t)">Edit</button>
+
+              <button *ngIf="t.isEdit"
+                      class="btn btn-sm btn-success me-1"
+                      (click)="updateTest(t)">Save</button>
+
+              <button *ngIf="t.isEdit"
+                      class="btn btn-sm btn-secondary me-1"
+                      (click)="cancelEdit(t)">Cancel</button>
+
+              <button class="btn btn-sm btn-info me-1"
+                      (click)="openParams(t)">
+                Parameters
+              </button>
+
+              <button class="btn btn-sm btn-danger"
+                      (click)="deleteTest(t.id)">Delete</button>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="labTests.length === 0">
+            <td colspan="4" class="text-center text-muted py-3">No lab tests found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- ================== ADD LAB TEST FORM ================== -->
+  <div class="card shadow p-4" *ngIf="showAddForm">
+
+    <h4 class="fw-bold mb-3">Add Lab Tests</h4>
+
+    <form (ngSubmit)="saveLabTests()">
+
+      <div *ngFor="let t of labTestData; let i = index"
+           class="border rounded p-3 mb-3 bg-light">
+
+        <!-- Row 1: Test Name + Price + Remove -->
+        <div class="row align-items-end mb-3">
+          <div class="col-md-5">
+            <label class="form-label fw-semibold">Test Name</label>
+            <input class="form-control"
+                   [(ngModel)]="t.testName"
+                   name="name{{i}}"
+                   placeholder="e.g. Blood Test"
+                   required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Price (₹)</label>
+            <input type="number"
+                   class="form-control"
+                   [(ngModel)]="t.price"
+                   name="price{{i}}"
+                   placeholder="e.g. 500"
+                   required>
+          </div>
+
+          <div class="col-md-3 d-flex align-items-end">
+            <button type="button"
+                    class="btn btn-danger w-100"
+                    *ngIf="labTestData.length > 1"
+                    (click)="removeRow(i)">
+              ✕ Remove Test
+            </button>
+          </div>
+        </div>
+
+        <!-- Parameters Section -->
+        <div class="mt-2">
+          <label class="form-label fw-semibold text-primary">
+            Parameters
+            <small class="text-muted fw-normal ms-1">(optional)</small>
+          </label>
+
+          <div *ngFor="let p of t.parameters; let j = index"
+               class="row align-items-center mb-2">
+
+            <div class="col-md-5">
+              <input class="form-control form-control-sm"
+                     [(ngModel)]="p.parameterName"
+                     name="paramName{{i}}_{{j}}"
+                     placeholder="Parameter Name (e.g. Hemoglobin)">
+            </div>
+
+            <div class="col-md-5">
+              <input class="form-control form-control-sm"
+                     [(ngModel)]="p.normalRange"
+                     name="paramRange{{i}}_{{j}}"
+                     placeholder="Normal Range (e.g. 13–17)">
+            </div>
+
+            <div class="col-md-2">
+              <button type="button"
+                      class="btn btn-sm btn-outline-danger w-100"
+                      *ngIf="t.parameters.length > 1"
+                      (click)="removeParam(t, j)">
+                ✕
+              </button>
+            </div>
+
+          </div>
+
+          <button type="button"
+                  class="btn btn-sm btn-outline-secondary mt-1"
+                  (click)="addParam(t)">
+            + Add Parameter
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="d-flex justify-content-between mt-3">
+        <button type="button"
+                class="btn btn-outline-primary"
+                (click)="addRow()">
+          + Add Another Test
+        </button>
+
+        <div>
+          <button type="button"
+                  class="btn btn-secondary me-2"
+                  (click)="cancelAdd()">Cancel</button>
+
+          <button type="submit"
+                  class="btn btn-success">Save Tests</button>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+
+  <!-- ================== MANAGE PARAMETERS FORM ================== -->
+  <div class="card shadow p-4" *ngIf="showParamsForm && selectedTest">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">
+        Parameters —
+        <span class="text-primary">{{ selectedTest.testName }}</span>
+        <small class="text-muted ms-2">₹{{ selectedTest.price }}</small>
+      </h4>
+      <button class="btn btn-sm btn-outline-secondary"
+              (click)="closeParams()">
+        ← Back to List
+      </button>
+    </div>
+
+    <div *ngFor="let p of editParams; let j = index"
+         class="row align-items-center mb-2">
+
+      <div class="col-md-5">
+        <input class="form-control"
+               [(ngModel)]="p.parameterName"
+               placeholder="Parameter Name (e.g. WBC)">
+      </div>
+
+      <div class="col-md-5">
+        <input class="form-control"
+               [(ngModel)]="p.normalRange"
+               placeholder="Normal Range (e.g. 4000–11000)">
+      </div>
+
+      <div class="col-md-2">
+        <button class="btn btn-outline-danger w-100"
+                *ngIf="editParams.length > 1 || p.id"
+                (click)="removeEditParam(j, p)">
+          ✕
+        </button>
+      </div>
+
+    </div>
+
+    <div class="d-flex justify-content-between mt-3">
+      <button class="btn btn-outline-primary"
+              (click)="addEditParam()">
+        + Add Parameter
+      </button>
+
+      <button class="btn btn-success"
+              (click)="saveParams()">
+        Save Parameters
+      </button>
+    </div>
+
+  </div>
+
+</div>

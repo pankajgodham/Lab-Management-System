@@ -1,0 +1,96 @@
+<div class="container mt-4">
+  <!-- Back Button -->
+  <button
+    type="button"
+    class="btn btn-outline-secondary mb-3"
+    (click)="goBack()"
+  >
+    ← Back
+  </button>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white">
+      <h5 class="mb-0">Add Patient</h5>
+    </div>
+
+    <div class="card-body">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Patient Name</label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="name"
+              placeholder="Enter patient name"
+            />
+
+            <small
+              class="text-danger"
+              *ngIf="form.get('name')?.touched && form.get('name')?.invalid"
+            >
+              Name is required
+            </small>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Age</label>
+            <input
+              type="number"
+              class="form-control"
+              formControlName="age"
+              placeholder="Age"
+            />
+
+            <small
+              class="text-danger"
+              *ngIf="form.get('age')?.touched && form.get('age')?.invalid"
+            >
+              Age is required
+            </small>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Gender</label>
+            <select class="form-select" formControlName="gender">
+              <option value="">Select</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+
+            <small
+              class="text-danger"
+              *ngIf="form.get('gender')?.touched && form.get('gender')?.invalid"
+            >
+              Gender is required
+            </small>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="phone"
+              placeholder="Phone number"
+            />
+
+            <small
+              class="text-danger"
+              *ngIf="form.get('phone')?.touched && form.get('phone')?.invalid"
+            >
+              Phone is required
+            </small>
+          </div>
+        </div>
+
+        <div class="text-end mt-4">
+          <button type="submit" class="btn btn-primary" [disabled]="submitting">
+            <span *ngIf="!submitting">Save Patient</span>
+            <span *ngIf="submitting">Saving...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

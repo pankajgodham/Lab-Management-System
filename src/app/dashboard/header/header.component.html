@@ -1,0 +1,29 @@
+<nav class="navbar bg-white px-4 border-bottom">
+  <div class="ms-auto d-flex align-items-center gap-3">
+
+    <i class="bi bi-search"></i>
+    <i class="bi bi-bell"></i>
+
+    <!-- Profile Dropdown -->
+    <div class="dropdown">
+      <button class="btn btn-light d-flex align-items-center gap-2 dropdown-toggle" type="button"
+              id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+        <!-- Avatar with first letter -->
+        <div class="avatar rounded-circle bg-primary text-white d-flex justify-content-center align-items-center"
+             style="width: 40px; height: 40px;">
+          {{ username?.charAt(0) }}
+        </div>
+        <span class="fw-semibold">{{ username }}</span>
+      </button>
+
+      <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+        <li>
+  <button class="dropdown-item" type="button" (click)="logout()">
+    Logout
+  </button>
+</li>
+      </ul>
+    </div>
+  </div>
+</nav>
+

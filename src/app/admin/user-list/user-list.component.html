@@ -1,0 +1,119 @@
+
+
+<div class="container mt-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">User Management</h1>
+    <button class="btn btn-primary" (click)="loadUsers()">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
+  </div>
+
+  <!-- Loading / Error -->
+  <div *ngIf="loading" class="text-center py-4">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <!-- Users Table -->
+  <div *ngIf="!loading && !error" class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Created At</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users" [class.table-secondary]="!user.isActive">
+          <td>{{ user.id }}</td>
+          <td>{{ user.fullName }}</td>
+          <td>{{ user.email }}</td>
+          <td>
+            <span class="badge"
+                  [ngClass]="{
+                    'bg-primary': user.role==='Admin',
+                    'bg-success': user.role==='Doctor',
+                    'bg-warning text-dark': user.role==='Receptionist',
+                    'bg-secondary': user.role !== 'Admin' && user.role !== 'Doctor' && user.role !== 'Receptionist'
+                  }">
+              {{ user.role }}
+            </span>
+          </td>
+          <td>
+            <span class="badge"
+                  [ngClass]="{'bg-success': user.isActive, 'bg-danger': !user.isActive}">
+              {{ user.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>{{ formatDate(user.createdAt) }}</td>
+          <td class="text-nowrap">
+            <!-- Edit Role -->
+            <button class="btn btn-sm btn-outline-primary me-1" title="Change Role" (click)="openRoleModal(user)">
+              <i class="bi bi-pencil-fill"></i>
+            </button>
+
+            <!-- Toggle Status -->
+            <button class="btn btn-sm btn-outline-secondary me-1" 
+                    (click)="toggleStatus(user)" 
+                    [title]="user.isActive ? 'Deactivate' : 'Activate'">
+              <i [ngClass]="user.isActive ? 'bi bi-lock-fill' : 'bi bi-unlock-fill'"></i>
+            </button>
+
+            <!-- Delete User -->
+            <button class="btn btn-sm btn-outline-danger" title="Delete User" (click)="deleteUser(user)">
+              <i class="bi bi-trash-fill"></i>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="users.length === 0">
+          <td colspan="7" class="text-center text-muted">No users found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Role Modal -->
+  <div class="modal fade show d-block" *ngIf="showRoleModal" style="background: rgba(0,0,0,0.5);">
+    <div class="modal-dialog">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Change User Role</h5>
+          <button type="button" class="btn-close" (click)="closeRoleModal()"></button>
+        </div>
+
+        <div class="modal-body">
+          <p><strong>User:</strong> {{ selectedUser?.fullName }}</p>
+          <p><strong>Email:</strong> {{ selectedUser?.email }}</p>
+
+          <div class="mb-3">
+            <label for="roleSelect" class="form-label">New Role</label>
+            <select id="roleSelect" class="form-select" [(ngModel)]="newRole">
+              <option value="Admin">Admin</option>
+              <option value="Doctor">Doctor</option>
+              <option value="Receptionist">Receptionist</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeRoleModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" (click)="updateRole()">
+            <i class="bi bi-save-fill"></i> Save Changes
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>

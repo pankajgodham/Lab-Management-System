@@ -1,0 +1,351 @@
+<div class="container mt-4">
+
+  <!-- ================== ORDERS TABLE ================== -->
+  <div class="card shadow-sm border-0" *ngIf="!showAddForm && !showUploadForm">
+
+    <div class="card-header bg-white d-flex justify-content-between">
+      <h5 class="mb-0 fw-bold">Test Orders</h5>
+      <button class="btn btn-primary" (click)="openAdd()">+ Create New Order</button>
+    </div>
+
+    <div class="card-body p-0">
+      <table class="table table-bordered mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Order ID</th>
+            <th>Order Date</th>
+            <th>Patient Name</th>
+            <th>Doctor Name</th>
+            <th>Ordered By</th>
+            <th>Status</th>
+            <th width="220" class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of orders">
+            <td>#{{ order.id }}</td>
+            <td>{{ order.orderDate | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ order.patientName || 'N/A' }}</td>
+            <td>{{ order.doctorName || 'N/A' }}</td>
+            <td>{{ order.orderedBy || 'N/A' }}</td>
+            <td>
+              <span class="badge" [ngClass]="getStatusBadgeClass(order.status)">
+                {{ order.status || 'Pending' }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-2 flex-nowrap">
+                <button class="btn btn-sm btn-info"    (click)="viewDetails(order.id)">View</button>
+                <button class="btn btn-sm btn-success" (click)="openUploadForm(order.id)">Upload</button>
+                <button class="btn btn-sm btn-danger"  (click)="deleteOrder(order.id)">Delete</button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="orders.length === 0">
+            <td colspan="7" class="text-center text-muted py-3">No orders found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- ================== CREATE ORDER FORM ================== -->
+  <div class="card shadow p-4" *ngIf="showAddForm">
+
+    <h4 class="fw-bold mb-4">Create New Test Order</h4>
+
+    <form (ngSubmit)="saveOrder()">
+
+      <!-- Patient Details -->
+      <div class="card mb-4">
+        <div class="card-header bg-light"><h6 class="mb-0 fw-bold">Patient Details</h6></div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Patient Name *</label>
+              <input type="text" class="form-control" [(ngModel)]="patientData.name"
+                     name="patientName" placeholder="Enter patient name" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Age *</label>
+              <input type="number" class="form-control" [(ngModel)]="patientData.age"
+                     name="patientAge" placeholder="Age" min="1" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Gender *</label>
+              <select class="form-select" [(ngModel)]="patientData.gender" name="patientGender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone Number *</label>
+              <input type="tel" class="form-control" [(ngModel)]="patientData.phone"
+                     name="patientPhone" placeholder="Enter phone number" required>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor Details -->
+      <div class="card mb-4">
+        <div class="card-header bg-light"><h6 class="mb-0 fw-bold">Doctor Details</h6></div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="form-label">Select Doctor *</label>
+              <select class="form-select" [(ngModel)]="selectedDoctorId" name="doctorId" required>
+                <option [value]="0">-- Select Doctor --</option>
+                <option *ngFor="let doctor of doctors" [value]="doctor.id">
+                  {{ doctor.name }}
+                  <span *ngIf="doctor.specialization">({{ doctor.specialization }})</span>
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab Tests Selection -->
+      <div class="card mb-4">
+        <div class="card-header bg-light"><h6 class="mb-0 fw-bold">Select Lab Tests *</h6></div>
+        <div class="card-body">
+          <table class="table table-hover table-bordered mb-0">
+            <thead class="table-light">
+              <tr>
+                <th width="50">Select</th>
+                <th>Test Name</th>
+                <th>Description</th>
+                <th width="150" class="text-end">Price (₹)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let test of labTests">
+                <td class="text-center">
+                  <input type="checkbox" class="form-check-input"
+                         [checked]="isTestSelected(test.id)"
+                         (change)="onTestChange(test.id, $event)">
+                </td>
+                <td>{{ test.testName }}</td>
+                <td>{{ test.description || '-' }}</td>
+                <td class="text-end">₹ {{ test.price | number:'1.2-2' }}</td>
+              </tr>
+              <tr *ngIf="labTests.length === 0">
+                <td colspan="4" class="text-center text-muted">No lab tests available</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="alert alert-info mt-3 mb-0" *ngIf="selectedTestIds.length > 0">
+            <div class="d-flex justify-content-between align-items-center">
+              <span><strong>{{ selectedTestIds.length }}</strong> test(s) selected</span>
+              <span class="fs-5"><strong>Total: ₹ {{ getTotalAmount() | number:'1.2-2' }}</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary px-4" (click)="cancelAdd()">Cancel</button>
+        <button type="submit"  class="btn btn-success px-4">Create Order</button>
+      </div>
+
+    </form>
+  </div>
+
+
+  <!-- ================== UPLOAD REPORT FORM (PARAMETER-WISE) ================== -->
+  <div class="card shadow-sm border-0" *ngIf="showUploadForm">
+
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <h5 class="mb-0 fw-bold">
+        Upload Test Report
+        <span class="text-muted fw-normal">— Order #{{ selectedOrderIdForUpload }}</span>
+      </h5>
+      <button class="btn btn-sm btn-outline-secondary" (click)="cancelUpload()">✕ Close</button>
+    </div>
+
+    <div class="card-body">
+
+      <!-- Order Summary -->
+      <div class="alert alert-light border mb-4" *ngIf="selectedOrderDetails">
+        <div class="row">
+          <div class="col-md-6">
+            <p class="mb-1"><strong>Patient:</strong> {{ selectedOrderDetails.patientName }}</p>
+            <p class="mb-0"><strong>Doctor:</strong>  {{ selectedOrderDetails.doctorName }}</p>
+          </div>
+          <div class="col-md-6">
+            <p class="mb-1"><strong>Age:</strong>  {{ selectedOrderDetails.patientAge }} years</p>
+            <p class="mb-0"><strong>Date:</strong> {{ selectedOrderDetails.orderDate | date:'dd/MM/yyyy' }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEST SELECT -->
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Select Test *</label>
+        <select class="form-select"
+                [(ngModel)]="reportData.testId"
+                (ngModelChange)="onReportTestChange($event)">
+          <option [value]="0">-- Select Test --</option>
+          <option *ngFor="let test of selectedOrderDetails?.tests" [value]="test.testId">
+            {{ test.testName }}
+          </option>
+        </select>
+      </div>
+
+      <!-- PARAMETER-WISE RESULT TABLE -->
+      <div *ngIf="reportData.testId > 0">
+
+        <!-- Loading spinner -->
+        <div *ngIf="loadingParameters" class="text-center py-4">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="mt-2 text-muted">Loading parameters...</p>
+        </div>
+
+        <!-- Parameters exist -->
+        <div *ngIf="!loadingParameters && testParameters.length > 0">
+          <label class="form-label fw-semibold">Enter Results Per Parameter *</label>
+          <table class="table table-bordered align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Parameter</th>
+                <th width="180">Normal Range</th>
+                <th width="220">Result Value</th>
+                <th width="120" class="text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let param of paramResults">
+                <td class="fw-semibold">{{ param.parameterName }}</td>
+                <td class="text-muted small">{{ param.normalRange || '—' }}</td>
+                <td>
+                  <input type="text"
+                         class="form-control form-control-sm"
+                         [(ngModel)]="param.resultValue"
+                         placeholder="Enter value">
+                </td>
+                <td class="text-center">
+                  <select class="form-select form-select-sm"
+                          [(ngModel)]="param.status">
+                    <option value="Normal">Normal</option>
+                    <option value="High">High</option>
+                    <option value="Low">Low</option>
+                    <option value="Critical">Critical</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- No parameters — fallback textarea -->
+        <div *ngIf="!loadingParameters && testParameters.length === 0">
+          <div class="alert alert-warning mb-3">
+            <i class="bi bi-info-circle me-1"></i>
+            No parameters configured for this test. Enter result manually.
+          </div>
+          <label class="form-label fw-semibold">Test Result *</label>
+          <textarea class="form-control"
+                    rows="6"
+                    placeholder="Enter test result here..."
+                    [(ngModel)]="reportData.result">
+          </textarea>
+        </div>
+
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <button class="btn btn-secondary" (click)="cancelUpload()">Cancel</button>
+        <button class="btn btn-primary"   (click)="submitReport()">
+          <i class="bi bi-save me-1"></i> Save Report
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ================== ORDER DETAILS MODAL ================== -->
+  <div class="modal fade show d-block"
+       *ngIf="showDetailsModal"
+       style="background-color: rgba(0,0,0,0.5)">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title">Order Details — #{{ selectedOrderDetails?.orderId }}</h5>
+          <button type="button" class="btn-close btn-close-white" (click)="closeDetailsModal()"></button>
+        </div>
+
+        <div class="modal-body" *ngIf="selectedOrderDetails">
+
+          <div class="card mb-3">
+            <div class="card-header bg-light"><h6 class="mb-0 fw-bold">Patient Information</h6></div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6">
+                  <p class="mb-2"><strong>Name:</strong>   {{ selectedOrderDetails.patientName }}</p>
+                  <p class="mb-2"><strong>Age:</strong>    {{ selectedOrderDetails.patientAge }} years</p>
+                </div>
+                <div class="col-md-6">
+                  <p class="mb-2"><strong>Gender:</strong> {{ selectedOrderDetails.patientGender }}</p>
+                  <p class="mb-2"><strong>Phone:</strong>  {{ selectedOrderDetails.patientPhone }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-header bg-light"><h6 class="mb-0 fw-bold">Order Information</h6></div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6">
+                  <p class="mb-2"><strong>Doctor:</strong>     {{ selectedOrderDetails.doctorName }}</p>
+                </div>
+                <div class="col-md-6">
+                  <p class="mb-2"><strong>Order Date:</strong> {{ selectedOrderDetails.orderDate | date:'dd/MM/yyyy HH:mm' }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header bg-light"><h6 class="mb-0 fw-bold">Ordered Tests</h6></div>
+            <div class="card-body p-0">
+              <table class="table table-bordered mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>#</th>
+                    <th>Test Name</th>
+                    <th class="text-end">Price (₹)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let test of selectedOrderDetails.tests; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ test.testName }}</td>
+                    <td class="text-end">₹ {{ test.price | number:'1.2-2' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer d-flex justify-content-between">
+          <button type="button" class="btn btn-success" (click)="openUploadModal()">
+            <i class="bi bi-upload me-1"></i> Upload Report
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="closeDetailsModal()">Close</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>

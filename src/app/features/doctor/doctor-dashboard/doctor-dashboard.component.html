@@ -1,0 +1,469 @@
+<div class="doctor-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <i class="bi bi-heart-pulse-fill"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">LabPortal</span>
+        <span class="brand-role">Doctor View</span>
+      </div>
+    </div>
+
+    <div class="doctor-card">
+      <div class="doctor-avatar">{{ doctorName.charAt(0).toUpperCase() }}</div>
+      <div class="doctor-info">
+        <span class="doctor-display-name">{{ doctorName }}</span>
+        <span class="doctor-tag">Physician</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item" [class.active]="activeView === 'dashboard'" (click)="navigate('dashboard')">
+        <i class="bi bi-grid-1x2-fill nav-icon"></i>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" [class.active]="activeView === 'orders' || activeView === 'order-details'" (click)="navigate('orders')">
+        <i class="bi bi-clipboard2-pulse nav-icon"></i>
+        <span>My Orders</span>
+      </button>
+      <button class="nav-item" [class.active]="activeView === 'create-order'" (click)="navigate('create-order')">
+        <i class="bi bi-plus-circle-fill nav-icon"></i>
+        <span>New Order</span>
+      </button>
+      <button class="nav-item" [class.active]="activeView === 'reports'" (click)="navigate('reports')">
+        <i class="bi bi-file-earmark-medical-fill nav-icon"></i>
+        <span>Reports</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="logout-btn" (click)="logout()">
+        <i class="bi bi-box-arrow-left nav-icon"></i>
+        <span>Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- DASHBOARD VIEW -->
+    <div class="view-container" *ngIf="activeView === 'dashboard'">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Welcome, {{ doctorName }}</h1>
+          <p class="page-subtitle">Here's a summary of your activity</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-total">
+          <i class="bi bi-clipboard2-data stat-icon"></i>
+          <div class="stat-number">{{ totalOrders }}</div>
+          <div class="stat-label">Total Orders</div>
+        </div>
+        <div class="stat-card stat-pending">
+          <i class="bi bi-hourglass-split stat-icon"></i>
+          <div class="stat-number">{{ pendingOrders }}</div>
+          <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card stat-completed">
+          <i class="bi bi-check-circle-fill stat-icon"></i>
+          <div class="stat-number">{{ completedOrders }}</div>
+          <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card stat-reports">
+          <i class="bi bi-file-earmark-text-fill stat-icon"></i>
+          <div class="stat-number">{{ totalReports }}</div>
+          <div class="stat-label">Reports</div>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <h2 class="section-title">Quick Actions</h2>
+        <div class="action-cards">
+          <button class="action-card" (click)="navigate('create-order')">
+            <i class="bi bi-plus-circle-fill action-icon"></i>
+            <div class="action-label">Create New Order</div>
+            <div class="action-desc">Add a new test order for a patient</div>
+          </button>
+          <button class="action-card" (click)="navigate('orders')">
+            <i class="bi bi-clipboard2-pulse action-icon"></i>
+            <div class="action-label">View My Orders</div>
+            <div class="action-desc">See all your test orders</div>
+          </button>
+          <button class="action-card" (click)="navigate('reports')">
+            <i class="bi bi-file-earmark-medical-fill action-icon"></i>
+            <div class="action-label">View Reports</div>
+            <div class="action-desc">Access all patient reports</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="recent-section">
+        <h2 class="section-title">Recent Orders</h2>
+        <div class="recent-list">
+          <div class="recent-item" *ngFor="let order of orders.slice(0, 5)">
+            <div class="recent-id">#{{ order.id }}</div>
+            <div class="recent-patient">
+              <i class="bi bi-person-fill me-1"></i>{{ order.patientName || 'N/A' }}
+            </div>
+            <div class="recent-date">
+              <i class="bi bi-calendar3 me-1"></i>{{ order.orderDate | date:'dd MMM yyyy' }}
+            </div>
+            <div class="recent-status">
+              <span class="status-badge" [ngClass]="getStatusClass(order.status)">
+                {{ order.status || 'Pending' }}
+              </span>
+            </div>
+            <button class="recent-view-btn" (click)="viewDetails(order.id)">
+              View <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+          <div class="empty-state" *ngIf="orders.length === 0">
+            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+            <span>No orders yet</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS VIEW -->
+    <div class="view-container" *ngIf="activeView === 'orders'">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">My Orders</h1>
+          <p class="page-subtitle">{{ orders.length }} total orders</p>
+        </div>
+        <button class="btn-primary" (click)="navigate('create-order')">
+          <i class="bi bi-plus-lg me-1"></i> New Order
+        </button>
+      </div>
+
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Patient</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of orders">
+              <td><span class="order-id">#{{ order.id }}</span></td>
+              <td><i class="bi bi-person me-1 text-muted"></i>{{ order.patientName || 'N/A' }}</td>
+              <td><i class="bi bi-calendar3 me-1 text-muted"></i>{{ order.orderDate | date:'dd MMM yyyy, HH:mm' }}</td>
+              <td>
+                <span class="status-badge" [ngClass]="getStatusClass(order.status)">
+                  {{ order.status || 'Pending' }}
+                </span>
+              </td>
+              <td>
+                <button class="btn-view" (click)="viewDetails(order.id)">
+                  <i class="bi bi-eye me-1"></i> View Details
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="orders.length === 0">
+              <td colspan="5" class="empty-cell">
+                <i class="bi bi-inbox d-block fs-4 mb-1"></i> No orders found
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ORDER DETAILS VIEW -->
+    <div class="view-container" *ngIf="activeView === 'order-details' && selectedOrderDetails">
+      <div class="page-header">
+        <div>
+          <button class="btn-back" (click)="backToOrders()">
+            <i class="bi bi-arrow-left me-1"></i> Back to Orders
+          </button>
+          <h1 class="page-title">Order #{{ selectedOrderDetails.orderId }}</h1>
+        </div>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-card">
+          <div class="detail-card-header">
+            <i class="bi bi-person-vcard me-2"></i> Patient Information
+          </div>
+          <div class="detail-card-body">
+            <div class="detail-row">
+              <span class="detail-label"><i class="bi bi-person me-1"></i> Name</span>
+              <span class="detail-value">{{ selectedOrderDetails.patientName }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label"><i class="bi bi-calendar2 me-1"></i> Age</span>
+              <span class="detail-value">{{ selectedOrderDetails.patientAge }} years</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label"><i class="bi bi-gender-ambiguous me-1"></i> Gender</span>
+              <span class="detail-value">{{ selectedOrderDetails.patientGender }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label"><i class="bi bi-telephone me-1"></i> Phone</span>
+              <span class="detail-value">{{ selectedOrderDetails.patientPhone }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-card-header">
+            <i class="bi bi-clipboard2-check me-2"></i> Order Information
+          </div>
+          <div class="detail-card-body">
+            <div class="detail-row">
+              <span class="detail-label"><i class="bi bi-person-badge me-1"></i> Doctor</span>
+              <span class="detail-value">{{ selectedOrderDetails.doctorName }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label"><i class="bi bi-calendar-event me-1"></i> Order Date</span>
+              <span class="detail-value">{{ selectedOrderDetails.orderDate | date:'dd MMM yyyy, HH:mm' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card mt-4">
+        <div class="table-card-header">
+          <i class="bi bi-eyedropper me-2"></i> Ordered Tests
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Test Name</th>
+              <th class="text-right">Price (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let test of selectedOrderDetails.tests; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td><i class="bi bi-capsule me-1 text-muted"></i>{{ test.testName }}</td>
+              <td class="text-right">₹ {{ test.price | number:'1.2-2' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CREATE ORDER VIEW -->
+    <div class="view-container" *ngIf="activeView === 'create-order'">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Create New Order</h1>
+          <p class="page-subtitle">Fill in patient and test details</p>
+        </div>
+        <button class="btn-secondary" (click)="navigate('orders')">
+          <i class="bi bi-x-lg me-1"></i> Cancel
+        </button>
+      </div>
+
+      <form (ngSubmit)="saveOrder()">
+
+        <!-- Patient Details -->
+        <div class="form-card">
+          <div class="form-card-header">
+            <i class="bi bi-person-lines-fill me-2"></i> Patient Details
+          </div>
+          <div class="form-card-body">
+            <div class="form-grid">
+              <div class="form-group form-group-wide">
+                <label class="form-label"><i class="bi bi-person me-1"></i> Patient Name *</label>
+                <input type="text" class="form-input"
+                       [(ngModel)]="patientData.name" name="patientName"
+                       placeholder="Enter patient full name">
+              </div>
+              <div class="form-group">
+                <label class="form-label"><i class="bi bi-123 me-1"></i> Age *</label>
+                <input type="number" class="form-input"
+                       [(ngModel)]="patientData.age" name="patientAge"
+                       placeholder="Age" min="1">
+              </div>
+              <div class="form-group">
+                <label class="form-label"><i class="bi bi-gender-ambiguous me-1"></i> Gender *</label>
+                <select class="form-input" [(ngModel)]="patientData.gender" name="patientGender">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group form-group-wide">
+                <label class="form-label"><i class="bi bi-telephone me-1"></i> Phone *</label>
+                <input type="tel" class="form-input"
+                       [(ngModel)]="patientData.phone" name="patientPhone"
+                       placeholder="Enter phone number">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assigned Doctor -->
+        <div class="form-card mt-4">
+          <div class="form-card-header">
+            <i class="bi bi-person-badge-fill me-2"></i> Assigned Doctor
+          </div>
+          <div class="form-card-body">
+            <div class="assigned-doctor-box">
+              <div class="doctor-avatar-sm">{{ doctorName.charAt(0).toUpperCase() }}</div>
+              <div>
+                <div class="assigned-doctor-name">{{ doctorName }}</div>
+                <div class="assigned-doctor-sub">
+                  <i class="bi bi-shield-check me-1"></i> Auto-assigned from your profile
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab Tests -->
+        <div class="form-card mt-4">
+          <div class="form-card-header">
+            <i class="bi bi-eyedropper me-2"></i> Select Lab Tests *
+          </div>
+          <div class="form-card-body p-0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th width="50">Select</th>
+                  <th>Test Name</th>
+                  <th class="text-right">Price (₹)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let test of labTests" [class.row-selected]="isTestSelected(test.id)">
+                  <td class="text-center">
+                    <input type="checkbox" class="custom-check"
+                           [checked]="isTestSelected(test.id)"
+                           (change)="onTestChange(test.id, $event)">
+                  </td>
+                  <td><i class="bi bi-capsule me-1 text-muted"></i>{{ test.testName }}</td>
+                  <td class="text-right">₹ {{ test.price | number:'1.2-2' }}</td>
+                </tr>
+                <tr *ngIf="labTests.length === 0">
+                  <td colspan="3" class="empty-cell">
+                    <i class="bi bi-inbox d-block fs-4 mb-1"></i> No tests available
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="total-bar" *ngIf="selectedTestIds.length > 0">
+              <span><i class="bi bi-check2-square me-1"></i>{{ selectedTestIds.length }} test(s) selected</span>
+              <span class="total-amount">Total: ₹ {{ getTotalAmount() | number:'1.2-2' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" (click)="navigate('orders')">
+            <i class="bi bi-x-lg me-1"></i> Cancel
+          </button>
+          <button type="submit" class="btn-primary">
+            <i class="bi bi-check-lg me-1"></i> Create Order
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- REPORTS VIEW -->
+    <div class="view-container" *ngIf="activeView === 'reports'">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Reports</h1>
+          <p class="page-subtitle">{{ reports.length }} total reports</p>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Report ID</th>
+              <th>Patient</th>
+              <th>Test</th>
+              <th>Result</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let report of reports">
+              <td><span class="order-id">#{{ report.id }}</span></td>
+              <td><i class="bi bi-person me-1 text-muted"></i>{{ report.patientName || 'N/A' }}</td>
+              <td><i class="bi bi-capsule me-1 text-muted"></i>{{ report.testName || 'N/A' }}</td>
+              <td><span class="result-text">{{ report.result || 'Pending' }}</span></td>
+              <td><i class="bi bi-calendar3 me-1 text-muted"></i>{{ report.reportDate | date:'dd MMM yyyy' }}</td>
+              <td>
+                <button class="btn-view" (click)="viewReport(report)">
+                  <i class="bi bi-eye me-1"></i> View
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="reports.length === 0">
+              <td colspan="6" class="empty-cell">
+                <i class="bi bi-inbox d-block fs-4 mb-1"></i> No reports found
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- REPORT DETAIL MODAL -->
+<div class="modal-overlay" *ngIf="showReportModal" (click)="closeReportModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+
+    <div class="modal-box-header">
+      <h5 class="modal-box-title">
+        <i class="bi bi-file-earmark-medical me-2"></i> Report Details
+      </h5>
+      <button class="modal-close-btn" (click)="closeReportModal()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="modal-box-body" *ngIf="selectedReport">
+      <div class="modal-info-grid">
+        <div class="modal-info-row">
+          <span class="modal-info-label"><i class="bi bi-person me-1"></i> Patient</span>
+          <span class="modal-info-value">{{ selectedReport.patientName || 'N/A' }}</span>
+        </div>
+        <div class="modal-info-row">
+          <span class="modal-info-label"><i class="bi bi-capsule me-1"></i> Test</span>
+          <span class="modal-info-value">{{ selectedReport.testName }}</span>
+        </div>
+        <div class="modal-info-row">
+          <span class="modal-info-label"><i class="bi bi-calendar-event me-1"></i> Report Date</span>
+          <span class="modal-info-value">{{ selectedReport.reportDate | date:'dd MMM yyyy, HH:mm' }}</span>
+        </div>
+      </div>
+
+      <div class="modal-result-section">
+        <div class="modal-result-label">
+          <i class="bi bi-clipboard2-data me-1"></i> Result
+        </div>
+        <div class="modal-result-box">{{ selectedReport.result || 'No result available' }}</div>
+      </div>
+    </div>
+
+    <div class="modal-box-footer">
+      <button class="btn-secondary" (click)="closeReportModal()">
+        <i class="bi bi-x-lg me-1"></i> Close
+      </button>
+    </div>
+
+  </div>
+</div>

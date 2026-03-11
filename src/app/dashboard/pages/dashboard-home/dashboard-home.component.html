@@ -1,0 +1,127 @@
+<!-- SUMMARY CARDS -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3" *ngFor="let card of cards">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h6 class="text-muted">{{ card.title }}</h6>
+        <h3 class="fw-bold">{{ card.value }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PATIENT TABLE -->
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white d-flex justify-content-between">
+    <h6 class="mb-0">Patients</h6>
+    <button class="btn btn-primary btn-sm" routerLink="/dashboard/add-patient">
+      Add Patient
+    </button>
+  </div>
+  <div class="row mb-3 row my-3">
+    <div class="col-md-6">
+      <input
+        class="form-control"
+        placeholder="Search patient..."
+        [(ngModel)]="searchText"
+        (ngModelChange)="filterPatients()"
+      />
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div *ngIf="loading" class="text-center p-4">Loading patients...</div>
+
+    <table *ngIf="!loading" class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Gender</th>
+          <th>Phone</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let p of patients; let i = index">
+          <td>{{ i + 1 }}</td>
+
+          <td>
+            <span *ngIf="editingId !== p.id">{{ p.name }}</span>
+            <input
+              *ngIf="editingId === p.id"
+              class="form-control form-control-sm"
+              [(ngModel)]="editPatient.name"
+            />
+          </td>
+
+          <td>
+            <span *ngIf="editingId !== p.id">{{ p.age }}</span>
+            <input
+              *ngIf="editingId === p.id"
+              type="number"
+              class="form-control form-control-sm"
+              [(ngModel)]="editPatient.age"
+            />
+          </td>
+
+          <td>
+            <span *ngIf="editingId !== p.id">{{ p.gender }}</span>
+            <select
+              *ngIf="editingId === p.id"
+              class="form-select form-select-sm"
+              [(ngModel)]="editPatient.gender"
+            >
+              <option>Male</option>
+              <option>Female</option>
+            </select>
+          </td>
+
+          <td>
+            <span *ngIf="editingId !== p.id">{{ p.phone }}</span>
+            <input
+              *ngIf="editingId === p.id"
+              class="form-control form-control-sm"
+              [(ngModel)]="editPatient.phone"
+            />
+          </td>
+
+          <td class="text-end">
+            <!-- NORMAL -->
+            <ng-container *ngIf="editingId !== p.id">
+              <button
+                class="btn btn-sm btn-outline-primary me-2"
+                (click)="startEdit(p)"
+              >
+                Update
+              </button>
+              <button
+                class="btn btn-sm btn-outline-danger"
+                (click)="deletePatient(p.id)"
+              >
+                Delete
+              </button>
+            </ng-container>
+
+            <!-- EDIT MODE -->
+            <ng-container *ngIf="editingId === p.id">
+              <button class="btn btn-sm btn-success me-2" (click)="saveEdit()">
+                Save
+              </button>
+              <button class="btn btn-sm btn-secondary" (click)="cancelEdit()">
+                Cancel
+              </button>
+            </ng-container>
+          </td>
+        </tr>
+
+        <tr *ngIf="patients.length === 0">
+          <td colspan="6" class="text-center text-muted py-3">
+            No patients found
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

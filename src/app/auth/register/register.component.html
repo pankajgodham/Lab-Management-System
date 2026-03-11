@@ -1,0 +1,84 @@
+<div class="container-fluid vh-100 bg-light d-flex align-items-center justify-content-center">
+  <div class="card shadow-lg border-0" style="width: 420px;">
+
+    <div class="card-header bg-white text-center border-0 py-4">
+      <h4 class="fw-bold mb-1">Register</h4>
+      <small class="text-muted">Create a new account</small>
+    </div>
+
+    <div class="card-body px-4 pb-4">
+      <form [formGroup]="registerForm" (ngSubmit)="register()">
+
+        <!-- Full Name -->
+        <div class="mb-3">
+          <label class="form-label">Full Name</label>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Enter full name"
+            formControlName="fullName">
+          <small class="text-danger"
+            *ngIf="registerForm.get('fullName')?.touched && registerForm.get('fullName')?.invalid">
+            Full name is required
+          </small>
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input
+            type="email"
+            class="form-control"
+            placeholder="Enter email"
+            formControlName="email">
+          <small class="text-danger"
+            *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.invalid">
+            Valid email is required
+          </small>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input
+            type="password"
+            class="form-control"
+            placeholder="Enter password"
+            formControlName="password">
+          <small class="text-danger"
+            *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.invalid">
+            Minimum 6 characters required
+          </small>
+        </div>
+
+        <!-- Role -->
+        <div class="mb-4">
+          <label class="form-label">Role</label>
+          <select class="form-select" formControlName="role">
+            <option value="Doctor">Doctor</option>
+            <option value="LabTechnician">Lab Technician</option>
+            <option value="Receptionist">Receptionist</option>
+          </select>
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          class="btn btn-primary w-100"
+          [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Registering...' : 'Register' }}
+        </button>
+
+        <!-- Login Link -->
+        <div class="text-center mt-3">
+          <small>
+            Already have an account?
+            <a routerLink="/auth/login">Login</a>
+          </small>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>
